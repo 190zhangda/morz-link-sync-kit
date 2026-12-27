@@ -1,0 +1,30 @@
+{
+  "id": "link-sync-kit",
+  "name": "Link & Sync Kit",
+  "nameI18n": {
+    "zh": "双链补全与网盘同步"
+  },
+  "version": "1.0.0",
+  "description": "Heading completion for [[note#, a pure-WYSIWYG switch, and vault sync to a GitHub/Gitee repo or WebDAV.",
+  "descriptionI18n": {
+    "zh": "补齐 [[笔记# 标题补全，一键切换纯所见即所得，并把笔记同步到 GitHub/Gitee 仓库或 WebDAV 网盘。"
+  },
+  "category": "integration",
+  "icon": "cloud",
+  "author": "190zhangda",
+  "sdk": 1,
+  "minAppVersion": "0.3.21",
+  "permissions": [
+    "vault:read",
+    "vault:write",
+    "workspace",
+    "editor:insert",
+    "editor:direct",
+    "settings",
+    "http"
+  ],
+  "network": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

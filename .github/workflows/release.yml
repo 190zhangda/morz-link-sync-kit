@@ -1,0 +1,55 @@
+# Publishes a Morz plugin release: the tag must equal manifest.version.
+# The Release carries manifest.json + main.js at its root plus a zip with the
+# same two files, which is exactly what Morz's "Install from repo / folder"
+# and the community registry scanner expect.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest.version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./manifest.json').version")"
+          echo "tag=$tag manifest=$version"
+          [ "$tag" = "$version" ] || { echo "tag does not match manifest.version" >&2; exit 1; }
+
+      - name: Run tests
+        run: node test/run-tests.mjs
+
+      - name: Package
+        run: |
+          version="$(node -p "require('./manifest.json').version")"
+          mkdir -p dist/link-sync-kit
+          cp manifest.json main.js README.md README.zh.md LICENSE dist/link-sync-kit/
+          (cd dist && zip -qr "link-sync-kit-${version}.zip" link-sync-kit)
+          echo "version=$version" >> "$GITHUB_ENV"
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Link & Sync Kit v${{ env.version }}
+          files: |
+            manifest.json
+            main.js
+            dist/link-sync-kit-${{ env.version }}.zip
+
+      - name: Upload build artifact
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: link-sync-kit-${{ env.version }}
+          path: dist/link-sync-kit-${{ env.version }}.zip
